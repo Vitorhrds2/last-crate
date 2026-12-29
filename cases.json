@@ -1,0 +1,14 @@
+[
+ {"id":"ZN-812","sku":"Caju","packed":3,"notes":["Preciso de três caixas de caju.","Entrega até as 17 horas."]},
+ {"id":"ZN-250","sku":"Arroz","packed":5,"notes":["5 caixas de arroz","Corrigindo, são duas caixas de arroz."]},
+ {"id":"ZN-416","sku":"Arroz","packed":2,"notes":["5 caixas de arroz","Corrigindo, são duas caixas de arroz."]},
+ {"id":"ZN-130","sku":"Uva","packed":4,"notes":["Quero 4 caixas de uva.","Se a feira acabar cedo, dá para entregar só duas?"]},
+ {"id":"ZN-861","sku":"Leite","packed":7,"notes":["7 caixas de leite","Segura a expedição, por favor."]},
+ {"id":"ZN-508","sku":"Caju","packed":3,"notes":["Preciso de três caixas de caju.","Entrega até as 17 horas.","Cancelar tudo."]},
+ {"id":"ZN-392","sku":"Limão","packed":6,"notes":["Manda só 6 caixas de limão.","A nota sai no dia 21, certo?"]},
+ {"id":"ZN-613","sku":"Cacau","packed":6,"notes":["Manda só 6 caixas de limão.","A nota sai no dia 21, certo?"]},
+ {"id":"ZN-341","sku":"Pera","packed":9,"notes":["Nove caixas de pera.","Oito caixas de pera."]},
+ {"id":"ZN-472","sku":"Óleo","packed":1,"notes":["Uma caixa de óleo, por favor."]},
+ {"id":"ZN-834","sku":"Fubá","packed":2,"notes":["Pode separar 2 caixas de fubá?"]},
+ {"id":"ZN-607","sku":"Coco","packed":1,"notes":["Quero dez caixas de coco."]}
+]

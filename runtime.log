@@ -1,0 +1,11 @@
+load_tensors:          CPU model buffer size =  1122.52 MiB
+load_tensors:   CPU_REPACK model buffer size =   559.12 MiB
+slot print_timing: id  0 | task 0 | prompt processing, n_tokens =     71, progress = 0.16, t =   6.07 s / 11.70 tokens per second
+slot print_timing: id  0 | task 0 | prompt processing, n_tokens =    440, progress = 0.99, t =  23.93 s / 18.38 tokens per second
+slot print_timing: id  0 | task 0 | n_gen =    100, tg =   5.92 t/s, tg_3s =   5.98 t/s
+slot print_timing: id  0 | task 0 | prompt eval time =   24285.25 ms /   444 tokens (   54.70 ms per token,    18.28 tokens per second)
+slot print_timing: id  0 | task 0 |        eval time =   19208.65 ms /   111 tokens (  174.62 ms per token,     5.73 tokens per second)
+slot print_timing: id  0 | task 0 |       total time =   43493.90 ms /   555 tokens
+slot print_timing: id  0 | task 0 |    graphs reused =        109
+slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+[GIN] 2026/12/29 - 04:30:40 | 200 |   55.79s |       127.0.0.1 | POST     "/v1/chat/completions"

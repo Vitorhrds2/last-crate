@@ -1,0 +1,36 @@
+{
+  "model": "spark-dispatch:1.7b",
+  "digest": "3660943a8628edeff74c3b2c20270e969e1c0af1f067361870135a3601fb0c9e",
+  "timeMs": 55905,
+  "usage": {
+    "prompt_tokens": 444,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens": 111,
+    "total_tokens": 555
+  },
+  "request": {
+    "model": "spark-dispatch:1.7b",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Read Portuguese warehouse messages. For each order extract the latest definite request for boxes. Give a number, 0 for cancelled, -1 if a quantity change is only a question or conditional. Ignore times and dates. Give a JSON object mapping each order ID to its quantity. No prose."
+      },
+      {
+        "role": "user",
+        "content": "{\"ZN-812\":[\"Preciso de três caixas de caju.\",\"Entrega até as 17 horas.\"],\"ZN-250\":[\"5 caixas de arroz\",\"Corrigindo, são duas caixas de arroz.\"],\"ZN-416\":[\"5 caixas de arroz\",\"Corrigindo, são duas caixas de arroz.\"],\"ZN-130\":[\"Quero 4 caixas de uva.\",\"Se a feira acabar cedo, dá para entregar só duas?\"],\"ZN-861\":[\"7 caixas de leite\",\"Segura a expedição, por favor.\"],\"ZN-508\":[\"Preciso de três caixas de caju.\",\"Entrega até as 17 horas.\",\"Cancelar tudo.\"],\"ZN-392\":[\"Manda só 6 caixas de limão.\",\"A nota sai no dia 21, certo?\"],\"ZN-613\":[\"Manda só 6 caixas de limão.\",\"A nota sai no dia 21, certo?\"],\"ZN-341\":[\"Nove caixas de pera.\",\"Oito caixas de pera.\"],\"ZN-472\":[\"Uma caixa de óleo, por favor.\"],\"ZN-834\":[\"Pode separar 2 caixas de fubá?\"],\"ZN-607\":[\"Quero dez caixas de coco.\"]}"
+      }
+    ],
+    "temperature": 0,
+    "seed": 42,
+    "max_tokens": 210,
+    "stream": false,
+    "reasoning_effort": "none",
+    "response_format": {
+      "type": "json_object"
+    }
+  },
+  "answer": "{\"ZN-812\":3,\"ZN-250\":2,\"ZN-416\":2,\"ZN-130\":4,\"ZN-861\":7,\"ZN-508\":3,\"ZN-392\":6,\"ZN-613\":6,\"ZN-341\":9,\"ZN-472\":1,\"ZN-834\":2,\"ZN-607\":10}",
+  "finish": "stop"
+}

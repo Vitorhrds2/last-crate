@@ -1,0 +1,34 @@
+[
+  {
+    "path": "packages/core/src/extension/delivery-gate.js",
+    "sha": "86b06ac6e86a5b3f4acd6de21360099f77688d0a"
+  },
+  {
+    "path": "packages/core/src/model/edge-model-gateway.js",
+    "sha": "e78b2fdcab9bf1ca3d43f0fb897fb04821a9943b"
+  },
+  {
+    "path": "packages/core/src/policy/artifacts.js",
+    "sha": "93ecddb92efc23a8767d85ee41954a293b6db440"
+  },
+  {
+    "path": "packages/core/src/policy/delivery-check.js",
+    "sha": "9751d292bb7e138ba2e09c63a3e93aeafdb9bc5f"
+  },
+  {
+    "path": "packages/core/src/policy/error-loop.js",
+    "sha": "1f1c405e928aa7c77b81956ff366ce65788dbe23"
+  },
+  {
+    "path": "packages/core/src/policy/repetition.js",
+    "sha": "dc1c1db7d5215b68cd7f8ac538589a015fbbc829"
+  },
+  {
+    "path": "packages/core/src/policy/task-coach.js",
+    "sha": "25b47be30f5853763daf09df3cd7f91373ad888e"
+  },
+  {
+    "path": "packages/core/src/skills/structured-executor.js",
+    "sha": "47a8a7a93f211afcd6bcfc1c00821a818a5be6ba"
+  }
+]

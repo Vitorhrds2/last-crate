@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Last Crate — Dispatch replay</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+:root{--black:#172827;--dull:#52605b;--line:#c9cdc2;--accent:#f8b434;--base:#edece3;--paper:#fffef8;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+body{margin:0;color:var(--black);background:var(--base);font:16px/1.44 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif}
+button,select,a{color:inherit;font:inherit}
+button,select{cursor:pointer;min-height:42px}
+button{background:none;border:0;padding:0}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #0071ca;outline-offset:3px}
+a{text-underline-offset:4px}
+button:disabled{cursor:default;opacity:.4}
+main{max-width:1130px;margin:auto;padding:0 32px 30px}
+header,.row,footer,.controls,.slip,.tagline{display:flex;justify-content:space-between;align-items:center;gap:14px}
+header{height:78px;border-bottom:2px solid}
+.brand{font-size:23px;letter-spacing:-1px;font-weight:800;display:flex;align-items:center;gap:10px}
+.brand svg{width:35px;height:36px}
+.right{display:flex;gap:18px;align-items:center;font-size:14px}
+#lang{font:700 13px var(--mono);border:1px solid #9da7a0;padding:0 13px;border-radius:4px}
+.tag,.micro,.digit{font: bold 12px/1.4 var(--mono);letter-spacing:1px;text-transform:uppercase}
+.tagline{justify-content:flex-start;gap:8px;color:var(--dull);padding-top:29px}
+.dot{height:10px;width:10px;border-radius:50%;background:#ad5123}
+h1{font-size:clamp(32px,4.1vw,56px);line-height:1.04;letter-spacing:-.052em;max-width:900px;margin:11px 0 13px}
+p{margin:0}
+.intro{color:var(--dull);max-width:760px;text-wrap:pretty}
+nav{display:flex;gap:7px;margin:24px 0 14px}
+nav button{flex:1;display:flex;gap:11px;align-items:center;border:1px solid #acb2a7;text-align:left;font-weight:620;border-radius:5px;padding:12px 16px}
+nav button:hover,#lang:hover{background:#e2e1d6}
+nav button[aria-pressed=true]{background:var(--black);color:white;border-color:var(--black)}
+nav span{font:600 13px var(--mono);color:var(--dull)}
+nav [aria-pressed=true] span{color:var(--accent)}
+.board{display:grid;grid-template-columns:1.12fr 1fr;border:1px solid #afb3a7;background:var(--paper);border-radius:8px;box-shadow:0 3px 0 #1823230c}
+.left,.rightpane{min-width:0;padding:24px 28px}
+.left{border-right:1px dashed #9fa59a;display:flex;flex-direction:column}
+.slip{border-bottom:1px dashed var(--line);padding-bottom:12px}
+#ref{font:700 19px var(--mono)}
+.barcode{height:23px;width:98px;background:repeating-linear-gradient(90deg,var(--black) 0 2px,transparent 2px 4px,var(--black) 4px 5px,transparent 5px 6px,var(--black) 6px 10px,transparent 10px 14px,var(--black) 14px 15px,transparent 15px 18px)}
+.packing{display:grid;grid-template-columns:126px 1fr;align-items:center;gap:16px;margin:12px 0}
+#art{width:100%;height:92px}
+#item{font-size:23px;letter-spacing:-.7px;margin-top:3px;font-weight:720;line-height:1.1}
+.micro{color:var(--dull);font-size:11px}
+#chat{list-style:none;padding:0;margin:8px 0 20px}
+#chat li{display:flex;align-items:baseline;gap:10px;background:#efefe8;padding:7px 12px;border-radius:2px 9px 9px 2px;margin-bottom:5px;max-width:max-content;font-size:15px}
+#chat li div{min-width:0}#chat li small{display:block;color:#536058;font-size:13px}#chat li span{font:11px var(--mono);color:#56635b}
+#chat li.current{background:#ffebbb}
+.controls{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);flex-wrap:wrap}
+.switch{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:650;min-height:44px;text-align:left}
+.switch i{width:43px;min-width:43px;height:25px;border-radius:20px;background:#67746e;padding:4px}
+.switch i:before{content:'';display:block;width:17px;height:17px;background:white;border-radius:100%;transition:transform .2s}
+.switch[aria-checked=true] i{background:var(--black)}
+.switch[aria-checked=true] i:before{transform:translateX(18px);background:var(--accent)}
+.rightpane{border-radius:0 7px 7px 0;background:#f9f9f2;display:flex;flex-direction:column}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+.stat{border:1px solid var(--line);border-radius:5px;padding:11px 14px;background:var(--paper)}
+.stat strong{display:block;letter-spacing:-2px;font:700 36px var(--mono);margin-top:3px}
+#base{font-size:15px;padding-bottom:17px}
+#summary{padding:17px 19px;border-left:5px solid currentColor;background:#fbe2da;color:#862f19;flex:1}
+#summary.ok{background:#dff0dd;color:#175438}
+#summary.review,#summary.mismatch{background:#fff0c6;color:#6c4602}
+#state{font-size:27px;font-weight:750;letter-spacing:-1px;margin:5px 0}
+#reason{font-size:15px;line-height:1.4}
+#change{font-size:14px;color:var(--dull);padding-top:14px}
+.bottom{padding:26px 0 12px}
+h2{font-size:23px;letter-spacing:-.046em;margin:0}
+select{border-radius:4px;background:var(--paper);border:1px solid #adb4a7;padding:6px 8px;min-width:100px;max-width:100%;font-size:14px}
+#batch{display:flex;gap:4px;margin:15px 0}
+#batch button{flex:1;min-width:0;border:1px solid #acb2a7;border-radius:3px;font:600 13px var(--mono)}
+#batch button[data-risk=yes]{background:#f9d7bf}
+#batch button[aria-pressed=true]{border-color:var(--black);box-shadow:inset 0 0 0 2px var(--black);font-weight:800;text-decoration:underline;text-underline-offset:3px}
+#batch button:hover{border-color:var(--black);box-shadow:inset 0 -3px var(--accent)}
+#count{color:var(--dull);font-size:14px}
+footer{margin-top:19px;border-top:1px solid var(--line);padding:17px 0;font-size:13px;flex-wrap:wrap}
+footer a{font-weight:600}
+@media(max-width:760px){
+main{padding:0 15px 16px}header{height:62px}.brand{font-size:20px}.right{gap:10px}.tagline{padding-top:20px;font-size:10px}.intro{font-size:15px}
+nav{gap:4px;margin-top:17px}nav button{padding:9px;font-size:14px;display:block;line-height:1.25}nav span{display:block;margin-bottom:4px;font-size:11px}
+.board{grid-template-columns:1fr}.left,.rightpane{padding:16px}.left{border:0;border-bottom:1px dashed #acb2a7}
+.packing{grid-template-columns:94px 1fr;margin:8px 0}#art{height:70px}#item{font-size:20px}.rightpane{border-radius:0 0 8px 8px}
+#batch{display:grid;grid-template-columns:repeat(6,1fr)}.bottom .row{align-items:start;flex-direction:column;gap:7px}#chat{margin-bottom:12px}
+#chat li{font-size:14px}.controls{padding-top:8px}.stats{margin:10px 0}.right a{font-size:13px}
+}
+@media(max-width:390px){.right a{display:none}#batch{grid-template-columns:repeat(4,1fr)}nav button{font-size:13px;padding:8px 6px;overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<main>
+<header><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="#172827" d="M1 9 18 1l17 8v18l-17 8-17-8z"/><path stroke="#fffef8" stroke-width="2" fill="none" d="m1 9 17 8 17-8M18 17v18"/><path fill="#f8b434" d="M8 5.5 14 3l17 8v10l-6 3V14z"/></svg>Last Crate</div><div class="right"><a id="repo" href="https://github.com/Vitorhrds2/last-crate">GitHub ↗</a><button id="lang">PT-BR</button></div></header>
+<div class="tagline tag"><span class="dot"></span><span id="label"></span></div>
+<h1 id="title"></h1><p class="intro" id="intro"></p>
+<nav id="pairs"></nav>
+<div class="board">
+<section class="left">
+<div class="slip"><strong id="ref"></strong><div aria-hidden="true" class="barcode"></div></div>
+<div class="packing"><svg id="art" viewBox="0 0 144 100" aria-hidden="true"></svg><div><div class="micro" id="pick"></div><div id="item"></div></div></div>
+<div class="micro" id="note"></div><ol id="chat" lang="pt-BR"></ol>
+<div class="controls"><button class="switch" id="flip" role="switch"><i aria-hidden="true"></i><span id="action"></span></button></div>
+</section>
+<section class="rightpane" aria-live="polite" aria-atomic="true">
+<div class="tag" id="step"></div>
+<div class="stats"><div class="stat"><div class="micro">Spark-X2.6</div><strong id="ai"></strong></div><div class="stat"><div class="micro" id="boxes"></div><strong id="qty"></strong></div></div>
+<div id="base"></div>
+<div id="summary"><div class="micro" id="verdict"></div><div id="state"></div><div id="reason"></div></div>
+<p id="change"></p>
+</section></div>
+<section class="bottom">
+<div class="row"><h2 id="headline"></h2><select id="select"></select></div>
+<div id="batch"></div><p id="count"></p>
+</section>
+<footer><span id="scope"></span><a id="source" href="https://github.com/Vitorhrds2/last-crate/blob/main/preflight.json"></a><a id="report" href="https://github.com/Vitorhrds2/last-crate/blob/main/result/conferencia.md"></a><a id="tests" href="https://github.com/Vitorhrds2/last-crate/blob/main/stress.test.mjs"></a></footer>
+<noscript>Enable JavaScript or read the report on GitHub.</noscript>
+</main>
+<script>/* DESK */</script>
+</html>

@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Last Crate — Dispatch replay</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+:root{--black:#172827;--dull:#52605b;--line:#c9cdc2;--accent:#f8b434;--base:#edece3;--paper:#fffef8;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+body{margin:0;color:var(--black);background:var(--base);font:16px/1.44 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif}
+button,select,a{color:inherit;font:inherit}
+button,select{cursor:pointer;min-height:42px}
+button{background:none;border:0;padding:0}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #0071ca;outline-offset:3px}
+a{text-underline-offset:4px}
+button:disabled{cursor:default;opacity:.4}
+main{max-width:1130px;margin:auto;padding:0 32px 30px}
+header,.row,footer,.controls,.slip,.tagline{display:flex;justify-content:space-between;align-items:center;gap:14px}
+header{height:78px;border-bottom:2px solid}
+.brand{font-size:23px;letter-spacing:-1px;font-weight:800;display:flex;align-items:center;gap:10px}
+.brand svg{width:35px;height:36px}
+.right{display:flex;gap:18px;align-items:center;font-size:14px}
+#lang{font:700 13px var(--mono);border:1px solid #9da7a0;padding:0 13px;border-radius:4px}
+.tag,.micro,.digit{font: bold 12px/1.4 var(--mono);letter-spacing:1px;text-transform:uppercase}
+.tagline{justify-content:flex-start;gap:8px;color:var(--dull);padding-top:29px}
+.dot{height:10px;width:10px;border-radius:50%;background:#ad5123}
+h1{font-size:clamp(32px,4.1vw,56px);line-height:1.04;letter-spacing:-.052em;max-width:900px;margin:11px 0 13px}
+p{margin:0}
+.intro{color:var(--dull);max-width:760px;text-wrap:pretty}
+nav{display:flex;gap:7px;margin:24px 0 14px}
+nav button{flex:1;display:flex;gap:11px;align-items:center;border:1px solid #acb2a7;text-align:left;font-weight:620;border-radius:5px;padding:12px 16px}
+nav button:hover,#lang:hover{background:#e2e1d6}
+nav button[aria-pressed=true]{background:var(--black);color:white;border-color:var(--black)}
+nav span{font:600 13px var(--mono);color:var(--dull)}
+nav [aria-pressed=true] span{color:var(--accent)}
+.board{display:grid;grid-template-columns:1.12fr 1fr;border:1px solid #afb3a7;background:var(--paper);border-radius:8px;box-shadow:0 3px 0 #1823230c}
+.left,.rightpane{min-width:0;padding:24px 28px}
+.left{border-right:1px dashed #9fa59a;display:flex;flex-direction:column}
+.slip{border-bottom:1px dashed var(--line);padding-bottom:12px}
+#ref{font:700 19px var(--mono)}
+.barcode{height:23px;width:98px;background:repeating-linear-gradient(90deg,var(--black) 0 2px,transparent 2px 4px,var(--black) 4px 5px,transparent 5px 6px,var(--black) 6px 10px,transparent 10px 14px,var(--black) 14px 15px,transparent 15px 18px)}
+.packing{display:grid;grid-template-columns:126px 1fr;align-items:center;gap:16px;margin:12px 0}
+#art{width:100%;height:92px}
+#item{font-size:23px;letter-spacing:-.7px;margin-top:3px;font-weight:720;line-height:1.1}
+.micro{color:var(--dull);font-size:11px}
+#chat{list-style:none;padding:0;margin:8px 0 20px}
+#chat li{display:flex;align-items:baseline;gap:10px;background:#efefe8;padding:7px 12px;border-radius:2px 9px 9px 2px;margin-bottom:5px;max-width:max-content;font-size:15px}
+#chat li div{min-width:0}#chat li small{display:block;color:#536058;font-size:13px}#chat li span{font:11px var(--mono);color:#56635b}
+#chat li.current{background:#ffebbb}
+.controls{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);flex-wrap:wrap}
+.switch{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:650;min-height:44px;text-align:left}
+.switch i{width:43px;min-width:43px;height:25px;border-radius:20px;background:#67746e;padding:4px}
+.switch i:before{content:'';display:block;width:17px;height:17px;background:white;border-radius:100%;transition:transform .2s}
+.switch[aria-checked=true] i{background:var(--black)}
+.switch[aria-checked=true] i:before{transform:translateX(18px);background:var(--accent)}
+.rightpane{border-radius:0 7px 7px 0;background:#f9f9f2;display:flex;flex-direction:column}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+.stat{border:1px solid var(--line);border-radius:5px;padding:11px 14px;background:var(--paper)}
+.stat strong{display:block;letter-spacing:-2px;font:700 36px var(--mono);margin-top:3px}
+#base{font-size:15px;padding-bottom:17px}
+#summary{padding:17px 19px;border-left:5px solid currentColor;background:#fbe2da;color:#862f19;flex:1}
+#summary.ok{background:#dff0dd;color:#175438}
+#summary.review,#summary.mismatch{background:#fff0c6;color:#6c4602}
+#state{font-size:27px;font-weight:750;letter-spacing:-1px;margin:5px 0}
+#reason{font-size:15px;line-height:1.4}
+#change{font-size:14px;color:var(--dull);padding-top:14px}
+.bottom{padding:26px 0 12px}
+h2{font-size:23px;letter-spacing:-.046em;margin:0}
+select{border-radius:4px;background:var(--paper);border:1px solid #adb4a7;padding:6px 8px;min-width:100px;max-width:100%;font-size:14px}
+#batch{display:flex;gap:4px;margin:15px 0}
+#batch button{flex:1;min-width:0;border:1px solid #acb2a7;border-radius:3px;font:600 13px var(--mono)}
+#batch button[data-risk=yes]{background:#f9d7bf}
+#batch button[aria-pressed=true]{border-color:var(--black);box-shadow:inset 0 0 0 2px var(--black);font-weight:800;text-decoration:underline;text-underline-offset:3px}
+#batch button:hover{border-color:var(--black);box-shadow:inset 0 -3px var(--accent)}
+#count{color:var(--dull);font-size:14px}
+footer{margin-top:19px;border-top:1px solid var(--line);padding:17px 0;font-size:13px;flex-wrap:wrap}
+footer a{font-weight:600}
+@media(max-width:760px){
+main{padding:0 15px 16px}header{height:62px}.brand{font-size:20px}.right{gap:10px}.tagline{padding-top:20px;font-size:10px}.intro{font-size:15px}
+nav{gap:4px;margin-top:17px}nav button{padding:9px;font-size:14px;display:block;line-height:1.25}nav span{display:block;margin-bottom:4px;font-size:11px}
+.board{grid-template-columns:1fr}.left,.rightpane{padding:16px}.left{border:0;border-bottom:1px dashed #acb2a7}
+.packing{grid-template-columns:94px 1fr;margin:8px 0}#art{height:70px}#item{font-size:20px}.rightpane{border-radius:0 0 8px 8px}
+#batch{display:grid;grid-template-columns:repeat(6,1fr)}.bottom .row{align-items:start;flex-direction:column;gap:7px}#chat{margin-bottom:12px}
+#chat li{font-size:14px}.controls{padding-top:8px}.stats{margin:10px 0}.right a{font-size:13px}
+}
+@media(max-width:390px){.right a{display:none}#batch{grid-template-columns:repeat(4,1fr)}nav button{font-size:13px;padding:8px 6px;overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<main>
+<header><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="#172827" d="M1 9 18 1l17 8v18l-17 8-17-8z"/><path stroke="#fffef8" stroke-width="2" fill="none" d="m1 9 17 8 17-8M18 17v18"/><path fill="#f8b434" d="M8 5.5 14 3l17 8v10l-6 3V14z"/></svg>Last Crate</div><div class="right"><a id="repo" href="https://github.com/Vitorhrds2/last-crate">GitHub ↗</a><button id="lang">PT-BR</button></div></header>
+<div class="tagline tag"><span class="dot"></span><span id="label"></span></div>
+<h1 id="title"></h1><p class="intro" id="intro"></p>
+<nav id="pairs"></nav>
+<div class="board">
+<section class="left">
+<div class="slip"><strong id="ref"></strong><div aria-hidden="true" class="barcode"></div></div>
+<div class="packing"><svg id="art" viewBox="0 0 144 100" aria-hidden="true"></svg><div><div class="micro" id="pick"></div><div id="item"></div></div></div>
+<div class="micro" id="note"></div><ol id="chat" lang="pt-BR"></ol>
+<div class="controls"><button class="switch" id="flip" role="switch"><i aria-hidden="true"></i><span id="action"></span></button></div>
+</section>
+<section class="rightpane" aria-live="polite" aria-atomic="true">
+<div class="tag" id="step"></div>
+<div class="stats"><div class="stat"><div class="micro">Spark-X2.6</div><strong id="ai"></strong></div><div class="stat"><div class="micro" id="boxes"></div><strong id="qty"></strong></div></div>
+<div id="base"></div>
+<div id="summary"><div class="micro" id="verdict"></div><div id="state"></div><div id="reason"></div></div>
+<p id="change"></p>
+</section></div>
+<section class="bottom">
+<div class="row"><h2 id="headline"></h2><select id="select"></select></div>
+<div id="batch"></div><p id="count"></p>
+</section>
+<footer><span id="scope"></span><a id="source" href="https://github.com/Vitorhrds2/last-crate/blob/main/preflight.json"></a><a id="report" href="https://github.com/Vitorhrds2/last-crate/blob/main/result/conferencia.md"></a><a id="tests" href="https://github.com/Vitorhrds2/last-crate/blob/main/stress.test.mjs"></a></footer>
+<noscript>Enable JavaScript or read the report on GitHub.</noscript>
+</main>
+<script>const amounts = {uma:1,um:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10}
+function normalize(text){return text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
+function inspect(order, estimate){
+ const {id,sku,packed,notes}=order
+ const row=(state,reason,source,expected=null)=>({id,sku,packed,notes,state,reason,source,expected,estimate:Number.isSafeInteger(estimate)?estimate:null})
+ if(!Array.isArray(notes)||!notes.every(t=>typeof t==='string'))return row('review','Mensagens inválidas.',null)
+ let cited=null,qty=null
+ for (const [index,text] of notes.entries()){
+  const t=normalize(text)
+  if(/\b(cancel\w*|suspend\w*|segura\w*|desist\w*|nao|pare)\b/.test(t))
+   return row('hold','Possível cancelamento ou bloqueio. Confirmar antes de separar.',index)
+ }
+ if(typeof sku!=='string'||!normalize(sku)||!Number.isSafeInteger(packed)||packed<0||!notes.length)return row('review','Dados incompletos',null)
+ for(const [index,text] of notes.entries()){
+  const t=normalize(text)
+  if(/^(urgente, )?entrega ate as (?:[01]?\d|2[0-3]) horas\.?$|^a nota sai no dia (?:0?[1-9]|[12]\d|3[01]), certo\?$/.test(t))continue
+  // Restrict green results to explicit, single-SKU requests in a small supported grammar.
+  if(/\?|\b(se|talvez|caso|trocar|mais|menos|ou)\b/.test(t))
+   return row('review','Alteração sem confirmação. Perguntar a quantidade final.',index)
+  const fact=t.match(/^(corrigindo, )?(?:(?:sao|preciso de|manda so|quero) )?([a-z]+|\d+) caixas?(?: de ([a-z]+))?(?:, por favor)?[.!]?$/)
+  if(!fact || (fact[3]&&fact[3]!==normalize(sku))) return row('review','Conferir item e unidade na conversa.',index)
+  const n=amounts[fact[2]]??Number(fact[2])
+  if(!Number.isSafeInteger(n)||n<1||qty!==null&&!fact[1]&&n!==qty)return row('review','Conferir quantidades conflitantes ou inválidas.',index)
+  qty=n;cited=index
+ }
+ if(qty===null||estimate!==qty)return row('review','A IA e a mensagem não confirmam a mesma quantidade.',cited,qty)
+ if(qty!==packed)return row('mismatch','Separação divergente. Recontar antes de expedir.',cited,qty)
+ return row('ok','Quantidade e separação coincidem.',cited,qty)
+}
+
+const {orders,answers,expected}={"orders":[{"id":"ZN-812","sku":"Caju","packed":3,"notes":["Preciso de três caixas de caju.","Entrega até as 17 horas."]},{"id":"ZN-250","sku":"Arroz","packed":5,"notes":["5 caixas de arroz","Corrigindo, são duas caixas de arroz."]},{"id":"ZN-416","sku":"Arroz","packed":2,"notes":["5 caixas de arroz","Corrigindo, são duas caixas de arroz."]},{"id":"ZN-130","sku":"Uva","packed":4,"notes":["Quero 4 caixas de uva.","Se a feira acabar cedo, dá para entregar só duas?"]},{"id":"ZN-861","sku":"Leite","packed":7,"notes":["7 caixas de leite","Segura a expedição, por favor."]},{"id":"ZN-508","sku":"Caju","packed":3,"notes":["Preciso de três caixas de caju.","Entrega até as 17 horas.","Cancelar tudo."]},{"id":"ZN-392","sku":"Limão","packed":6,"notes":["Manda só 6 caixas de limão.","A nota sai no dia 21, certo?"]},{"id":"ZN-613","sku":"Cacau","packed":6,"notes":["Manda só 6 caixas de limão.","A nota sai no dia 21, certo?"]},{"id":"ZN-341","sku":"Pera","packed":9,"notes":["Nove caixas de pera.","Oito caixas de pera."]},{"id":"ZN-472","sku":"Óleo","packed":1,"notes":["Uma caixa de óleo, por favor."]},{"id":"ZN-834","sku":"Fubá","packed":2,"notes":["Pode separar 2 caixas de fubá?"]},{"id":"ZN-607","sku":"Coco","packed":1,"notes":["Quero dez caixas de coco."]}],"answers":{"ZN-812":3,"ZN-250":2,"ZN-416":2,"ZN-130":4,"ZN-861":7,"ZN-508":3,"ZN-392":6,"ZN-613":6,"ZN-341":9,"ZN-472":1,"ZN-834":2,"ZN-607":10},"expected":{"ZN-812":"ok","ZN-250":"mismatch","ZN-416":"ok","ZN-130":"review","ZN-861":"hold","ZN-508":"hold","ZN-392":"ok","ZN-613":"review","ZN-341":"review","ZN-472":"ok","ZN-834":"review","ZN-607":"mismatch"}};
+const $=id=>document.getElementById(id)
+const pairs=[
+  ['ZN-812','ZN-508','Late cancellation','Cancelamento','Include the cancellation','Incluir o cancelamento'],
+  ['ZN-392','ZN-613','Wrong product','Produto trocado','Pack cocoa instead of lime','Separar cacau no lugar de limão'],
+  ['ZN-416','ZN-250','Revised quantity','Quantidade corrigida','Keep the original five boxes','Manter as cinco caixas iniciais']
+]
+const names={Caju:'Cashew fruit', Arroz:'Rice', Uva:'Grapes', Leite:'Milk', Limão:'Lime', Cacau:'Cocoa', Pera:'Pears', Óleo:'Oil', Fubá:'Cornmeal', Coco:'Coconut'}
+const states={ok:['Match','Confere'],hold:['Hold shipment','Bloquear envio'],review:['Check with customer','Pedir confirmação'],mismatch:['Recount boxes','Recontar caixas']}
+const reasons={
+ 'ZN-508':'The last message cancels the order. Spark kept the earlier count of three. Stop the pick and confirm with the customer.',
+ 'ZN-861':'The customer asked the team to stop dispatch. Keep the seven boxes on hold.',
+ 'ZN-613':'The customer requested lime. The pick is cocoa. Check the label before releasing anything.',
+ 'ZN-130':'The customer asked about two boxes if the market ends early. Confirm the final quantity.',
+ 'ZN-341':'The messages say nine and then eight without an explicit correction. Ask which one is final.',
+ 'ZN-834':'The customer asked whether two boxes were possible. Confirm before preparing the order.'
+}
+let pt=new URLSearchParams(location.search).get('lang')==='pt'
+let current=orders.find(o=>o.id===location.hash.slice(1))||orders.find(o=>o.id==='ZN-508')
+const tr=(a,b)=>pt?b:a
+const nameOf=o=>pt?o.sku:names[o.sku]
+const pairOf=o=>pairs.find(p=>p[0]===o.id||p[1]===o.id)
+const translations={
+  'ZN-812':['I need three boxes of cashew fruit.','Delivery by 5 pm.'],
+  'ZN-250':['5 boxes of rice.','Correction, two boxes of rice.'],
+  'ZN-416':['5 boxes of rice.','Correction, two boxes of rice.'],
+  'ZN-130':['I want four boxes of grapes.','If the market ends early, could we get just two?'],
+  'ZN-861':['7 boxes of milk.','Please hold the shipment.'],
+  'ZN-508':['I need three boxes of cashew fruit.','Delivery by 5 pm.','Cancel everything.'],
+  'ZN-392':['Send just 6 boxes of limes.','The invoice comes on the 21st, right?'],
+  'ZN-613':['Send just 6 boxes of limes.','The invoice comes on the 21st, right?'],
+  'ZN-341':['Nine boxes of pears.','Eight boxes of pears.'],
+  'ZN-472':['One box of oil, please.'],
+  'ZN-834':['Could you set aside 2 boxes of cornmeal?'],
+  'ZN-607':['I want ten boxes of coconuts.']
+}
+const risk=o=>answers[o.id]===o.packed && expected[o.id]!=='ok'
+function put(id,txt){$(id).textContent=txt}
+function select(id){
+  current=orders.find(o=>o.id===id)
+  draw()
+}
+function crateArt(n){
+  const wood='<g stroke="#2a342d" stroke-width="1.25" stroke-linejoin="round"><path fill="#f6c773" d="M0 10 20 0l24 10-20 10Z"/><path fill="#e6a854" d="M0 10 24 20v21L0 31Z"/><path fill="#c78238" d="M24 20 44 10v21L24 41Z"/><path fill="#ffebbf" d="M8 6 15 2.5l24 10v10l-7 3.5V16Z"/><path stroke="none" fill="#fff9dd" d="M4 18 17 23v9L4 27Z"/><path stroke-width="1.8" d="M7 21v5m3-4v5m4-4v5"/></g>'
+  const pos=[[48,28],[22,40],[73,40],[47,52],[48,6],[22,18],[73,18],[47,30],[47,8]]
+  $('art').innerHTML='<path fill="#dbdacd" d="M7 57 69 30 135 58 72 94Z"/>'+pos.slice(0,n).map(([x,y])=>'<g transform="translate('+x+' '+y+')">'+wood+'</g>').join('')
+}
+function setup(){
+  document.documentElement.lang=pt?'pt-BR':'en'
+  put('lang',tr('PT-BR','English'))
+  put('label',tr('Dispatch replay  /  São Paulo','Conferência de expedição  /  São Paulo'))
+  put('intro',tr('Compare paired orders from one local Spark run. Switch a detail on the packing slip to see which picks need a human check.','Compare pedidos da mesma execução local do Spark. Altere um detalhe da separação e veja o que precisa de revisão humana.'))
+  put('pick',tr('Packed item','Item separado'))
+  put('note',tr('Customer messages · PT → EN','Mensagens do cliente'))
+  put('step',tr('Dispatch check','Conferência'))
+  put('boxes',tr('Packed boxes','Separado'))
+  put('verdict',tr('With order checks','Com as regras do pedido'))
+  put('headline',tr('Review all 12 orders','Confira os 12 pedidos'))
+  put('count',tr('Peach marks the six orders a count check alone would have cleared incorrectly. The full check flagged all six and held no valid pick.','Em pêssego, os seis pedidos que passariam por engano se só comparássemos quantidades. A conferência sinalizou todos os seis sem reter pedidos corretos.'))
+  put('scope',tr('Synthetic orders · Recorded inference · Human sign-off required','Pedidos fictícios · Inferência gravada · Aprovação humana obrigatória'))
+  put('source',tr('Model output ↗','Saída do modelo ↗'))
+  put('report',tr('Report ↗','Relatório ↗'))
+  put('tests',tr('84 checks ↗','84 testes ↗'))
+  $('select').setAttribute('aria-label',tr('Choose order','Selecionar pedido'))
+  $('pairs').setAttribute('aria-label',tr('Paired examples','Exemplos em pares'))
+  $('pairs').replaceChildren()
+  pairs.forEach((pair,i)=>{
+    const el=document.createElement('button')
+    const index=document.createElement('span')
+    index.textContent='0'+(i+1)
+    el.append(index,tr(pair[2],pair[3]))
+    el.onclick=()=>select(pair[1])
+    $('pairs').append(el)
+  })
+  $('batch').replaceChildren()
+  $('select').replaceChildren()
+  for(const o of orders){
+    const el=document.createElement('button')
+    el.textContent=o.id.slice(-3)
+    el.dataset.risk=risk(o)?'yes':'no'
+    const title=o.id+' · '+nameOf(o)+' · '+tr(...states[expected[o.id]])
+    el.setAttribute('aria-label',title+(risk(o)?tr(' · count check failed',' · falha por contagem'):''))
+    el.title=title
+    el.onclick=()=>select(o.id)
+    $('batch').append(el)
+    $('select').add(new Option(title,o.id))
+  }
+  draw()
+}
+function draw(){
+  const o=current, pair=pairOf(o), active=pair?.[1]===o.id
+  const a=answers[o.id], check=inspect(o,a)
+  const match=a===o.packed
+  put('title',pair===pairs[0]?tr('Three boxes. One cancellation.','Três caixas. Um cancelamento.'):
+    pair===pairs[1]?tr('Six boxes. Which product?','Seis caixas. Qual produto?'):
+    pair===pairs[2]?tr('The order changed. Did the pick?','O pedido mudou. E a separação?'):
+    tr('Would you clear this order?','Você liberaria este pedido?'))
+  put('ref',o.id)
+  put('item',nameOf(o)+' · '+o.packed+' '+(o.packed===1?tr('box','caixa'):tr('boxes','caixas')))
+  crateArt(o.packed)
+  $('chat').replaceChildren()
+  o.notes.forEach((note,i)=>{
+    const li=document.createElement('li'), number=document.createElement('span')
+    number.textContent='0'+(i+1)
+    const line=document.createElement('div')
+    line.textContent=note
+    if(!pt){
+      const subtitle=document.createElement('small')
+      subtitle.lang='en'
+      subtitle.textContent=translations[o.id][i]
+      line.append(subtitle)
+    }
+    li.append(number,line)
+    if(i===check.source)li.className='current'
+    $('chat').append(li)
+  })
+  $('select').value=o.id
+  for(const [i,b] of Array.from($('pairs').children).entries())b.setAttribute('aria-pressed',String(pairs[i]===pair))
+  for(const [i,b] of Array.from($('batch').children).entries())b.setAttribute('aria-pressed',String(orders[i]===o))
+  $('flip').parentElement.hidden=!pair
+  if(pair){
+    $('flip').setAttribute('aria-checked',String(active))
+    put('action',tr(pair[4],pair[5]))
+    $('flip').onclick=()=>select(pair[Number(!active)])
+  }
+  put('ai',a);put('qty',o.packed)
+  put('base',tr('Count alone → ','Só pela quantidade → ')+(match?tr('Match','Confere'):tr('Recount','Recontar')))
+  $('summary').className=check.state
+  put('state',tr(...states[check.state]))
+  let reason=reasons[o.id]
+  if(check.state==='ok')reason='The latest firm request matches the packed item and count. The operator still makes the final decision.'
+  if(check.state==='mismatch')reason='The customer wants '+check.expected+' boxes. The pick contains '+o.packed+'. Recount before dispatch.'
+  put('reason',tr(reason,check.reason))
+  put('change',pair?tr('Compare ','Compare ')+pair[0]+tr(' with ',' com ')+pair[1]+tr('. Both readings are recorded.','. As duas leituras foram gravadas.'):tr('Standalone example from the recorded batch.','Exemplo individual do lote gravado.'))
+}
+$('lang').onclick=()=>{pt=!pt;setup()}
+$('select').onchange=e=>select(e.target.value)
+setup()
+</script>
+</html>

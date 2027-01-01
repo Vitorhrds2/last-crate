@@ -1,4 +1,9 @@
 # Last Crate
+
+[Try the dispatch check](https://vitorhrds2.github.io/last-crate/) · [Abrir em português](https://vitorhrds2.github.io/last-crate/?lang=pt)
+
+Replay 12 synthetic orders in your browser. The page runs the original checks on recorded Spark answers. [How the replay works](demo/README.md)
+
 **Six boxes of lime were requested. Six boxes of cocoa were picked. A count check alone would let them through.**
 
 This is a local dispatch desk for a Portuguese-speaking warehouse operator. It separates what the customer wrote from what a picker prepared. The operator can open each row, check the exact message and decide whether to recount, hold or call the customer. Even a green row needs human sign-off. Nothing ships automatically.

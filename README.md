@@ -25,6 +25,21 @@ ZN-508 ends in “Cancelar tudo.” Spark returned 3 instead of 0. The hold rule
 
 These 12 cases test specific failure modes. They are synthetic, hand-specified examples with a narrow single-item vocabulary. The model and the host were not evaluated on a representative sample of real orders. A false release means a non-match incorrectly marked ready, not a physical shipment. An exact match is one of four pre-labelled states. The [protocol](protocol.md) and [answer key](expected.json) predate this Spark run. Earlier development used a different model as a control. All reported model outputs here are Spark.
 
+## Check the decision logic with Node alone
+
+From a clean checkout with Node 26, run these two commands. They use the recorded response and built-in modules. They work offline without npm, Python, Ollama or model weights.
+
+```sh
+node audit.mjs
+node --test stress.test.mjs
+```
+
+In the first command, look for six IDs in `direct.unsafe`, empty lists in `guard.unsafe` and `guard.missed`, and `"exact":12`. For a concrete comparison, search the [report](result/conferencia.md) for ZN-812 and ZN-508. Both picks have three boxes. The last message on ZN-508 cancels the order. Spark returned three in both cases. Only ZN-812 should reach the operator as a match.
+
+The second command checks seven changes on each of the same twelve orders. Missing, repeated or substituted IDs must reject the batch. A null count, a count increased by one, or an extra packed box must prevent a match on these fixtures. Appending “Cancelar tudo.” must put the order on hold even if the model keeps its previous answer. Each unchanged decision is checked first.
+
+These 84 regression checks were added after inference. They test the host under controlled faults. The sample size remains twelve orders and one model call. A useful next test would use unseen orders with several products and ambiguous units, labelled independently by dispatchers.
+
 ## Replay the capture without downloading any weights
 
 With Node 26, Python 3.13 and the dependency installed, use a disposable working copy. The report command deliberately overwrites its local demo file with an empty file before rebuilding it. Keep personal work out of the result folder.
